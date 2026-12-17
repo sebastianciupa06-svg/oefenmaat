@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <link rel="icon" href="data:,">
+  <title>Oefenmaat — leren op jouw tempo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20352f;
+      --muted: #71817a;
+      --green: #2f725d;
+      --green-dark: #235b4a;
+      --mint: #e8f3ed;
+      --paper: #fffefa;
+      --line: #e5e9e2;
+      --orange: #e89a5c;
+      --shadow: 0 16px 42px rgb(34 56 45 / 8%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f5f7f2;
+      color: var(--ink);
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 78px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 12px; background: var(--green); color: white; font-size: 18px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; align-items: center; gap: 9px; }
+    .header-button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 700; }
+    .header-button:hover { border-color: #9ab9a8; }
+    .user-chip { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .user-chip[hidden] { display: none; }
+
+    body.dark {
+      color-scheme: dark;
+      --ink: #e6eee8;
+      --muted: #a4b4aa;
+      --green: #6bb394;
+      --green-dark: #91c9ac;
+      --mint: #24392f;
+      --paper: #202b25;
+      --line: #394840;
+      --shadow: 0 16px 42px rgb(0 0 0 / 20%);
+      background: #151d19;
+    }
+
+    body.dark .hero { background: #20372c; }
+    body.dark .hero p:last-child { color: #b7cabe; }
+    body.dark .hint { background: #29372f; color: #bdc9c1; }
+    body.dark .answer, body.dark select, body.dark .answer-input { background: #18221d; color: var(--ink); }
+    body.dark .answer:hover:not(:disabled) { background: #223129; }
+    body.dark .answer.correct, body.dark .answer-input.correct { background: #203a2b; color: #bce2c9; }
+    body.dark .answer.incorrect, body.dark .answer-input.incorrect { background: #422b28; color: #f0c2b9; }
+    body.dark .streak { color: #f1ce91; }
+    body.dark .primary-button { background: #2f725d; color: white; }
+    body.dark .primary-button:hover:not(:disabled) { background: #3d8b70; }
+
+    dialog {
+      width: min(460px, calc(100% - 28px));
+      max-height: min(85vh, 720px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+    }
+    dialog::backdrop { background: rgb(18 28 23 / 55%); backdrop-filter: blur(3px); }
+    .dialog-content { padding: 24px; }
+    .dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .dialog-heading h2 { margin: 0; font-size: 21px; }
+    .dialog-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .icon-button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--ink); font-size: 18px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); font-weight: 700; }
+    .setting-row small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .setting-row input { width: 20px; height: 20px; accent-color: var(--green); }
+    .login-fields { display: grid; gap: 12px; margin: 16px 0; }
+    .login-fields label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 800; }
+    .login-fields input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); }
+    .login-actions { display: grid; gap: 10px; }
+    .login-actions .primary-button { width: 100%; }
+    .login-divider { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+    .google-button { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-weight: 700; }
+    .google-button:hover { border-color: #9ab9a8; }
+    .login-status, .setup-note { margin: 13px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .setup-note { padding: 12px; border-radius: 10px; background: #f3f6f1; }
+    body.dark .setup-note { background: #29372f; }
+    .link-button { padding: 10px 0 0; border: 0; background: transparent; color: var(--green); font-size: 13px; font-weight: 700; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 235px;
+      margin-top: 21px;
+      padding: 38px 48px;
+      border-radius: 24px;
+      background: #e7f1e9;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      right: 8%;
+      top: -135px;
+      border: 1px solid rgb(47 114 93 / 12%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgb(47 114 93 / 4%), 0 0 0 58px rgb(47 114 93 / 4%);
+    }
+
+    .hero-copy { position: relative; z-index: 1; max-width: 610px; }
+    .eyebrow { margin: 0 0 12px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -1.7px; }
+    .hero p:last-child { margin: 14px 0 0; color: #52685e; font-size: 16px; line-height: 1.6; }
+    .hero-icon { position: relative; z-index: 1; margin-right: 35px; font-size: 82px; transform: rotate(-8deg); }
+
+    main { padding: 32px 0 64px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: 21px; letter-spacing: -.5px; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+    .streak { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: #6b5940; font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+    .layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+    .panel, .exercise { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+    .panel { padding: 23px; }
+    .panel h3 { margin: 0 0 19px; font-size: 16px; }
+    .field { margin-bottom: 17px; }
+    .field label { display: block; margin-bottom: 8px; color: #65756e; font-size: 12px; font-weight: 800; letter-spacing: .55px; text-transform: uppercase; }
+    select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: white; color: var(--ink); }
+    select:focus-visible, button:focus-visible { outline: 3px solid #9bc9b2; outline-offset: 2px; }
+    .hint { margin: 19px 0 0; padding: 13px; border-radius: 11px; background: #f3f6f1; color: #68786f; font-size: 12px; line-height: 1.5; }
+    .question-count { margin: 15px 0 0; color: var(--green); font-size: 13px; font-weight: 800; }
+
+    .exercise { min-height: 390px; padding: 27px 30px 25px; }
+    .exercise-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tag { padding: 7px 10px; border-radius: 8px; background: var(--mint); color: var(--green-dark); font-size: 12px; font-weight: 800; }
+    .score { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .progress { height: 5px; margin: 18px 0 25px; overflow: hidden; border-radius: 5px; background: #edf0eb; }
+    .progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+    .question-label { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+    .question { margin: 0; max-width: 650px; font-size: clamp(20px, 3vw, 25px); line-height: 1.45; letter-spacing: -.4px; }
+    .answers { display: grid; gap: 10px; margin-top: 21px; }
+    .answer {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 49px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
+      text-align: left;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .answer:hover:not(:disabled) { transform: translateY(-1px); border-color: #9ab9a8; background: #fbfdfb; }
+    .answer:disabled { cursor: default; }
+    .answer.correct { border-color: #83b99b; background: #eaf5ee; color: #245c3e; }
+    .answer.incorrect { border-color: #e5a89a; background: #fff1ed; color: #8d4034; }
+    .input-row { display: flex; gap: 10px; }
+    .answer-input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: white; color: var(--ink); }
+    .answer-input:focus-visible { outline: 3px solid #9bc9b2; outline-offset: 2px; }
+    .answer-input.correct { border-color: #83b99b; background: #eaf5ee; color: #245c3e; }
+    .answer-input.incorrect { border-color: #e5a89a; background: #fff1ed; color: #8d4034; }
+    .feedback { min-height: 23px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .feedback.good { color: #287044; }
+    .feedback.try-again { color: #9a5142; }
+    .exercise-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .text-button { padding: 10px 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .primary-button { padding: 12px 17px; border: 0; border-radius: 10px; background: var(--green); color: white; font-size: 14px; font-weight: 800; transition: background .15s, transform .15s; }
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--green-dark); }
+    .primary-button:disabled { cursor: default; opacity: .42; }
+
+    footer { padding: 0 0 24px; color: #87918a; font-size: 12px; text-align: center; }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 28px, 560px); }
+      header { min-height: 65px; }
+      .header-note { display: none; }
+      .header-button { padding: 8px; font-size: 12px; }
+      .user-chip span { display: none; }
+      .hero { min-height: 205px; margin-top: 12px; padding: 28px 25px; }
+      .hero-icon { margin-right: 0; font-size: 58px; }
+      .hero p:last-child { max-width: 380px; font-size: 14px; }
+      main { padding-top: 25px; }
+      .layout { grid-template-columns: 1fr; }
+      .panel { padding: 19px; }
+      .panel h3 { margin-bottom: 14px; }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .field { margin-bottom: 12px; }
+      .hint { margin-top: 3px; }
+      .exercise { min-height: 365px; padding: 22px 19px; }
+      .input-row { flex-direction: column; }
+    }
+
+    @media (max-width: 430px) {
+      .hero-icon { display: none; }
+      .section-heading { align-items: start; }
+      .streak { font-size: 11px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> oefenmaat</div>
+      <div class="header-note">Kleine stapjes. Grote vooruitgang.</div>
+      <div class="header-actions">
+        <button class="header-button" id="settings-open" type="button">⚙ Instellingen</button>
+        <button class="header-button" id="login-open" type="button">Inloggen</button>
+        <div class="user-chip" id="user-chip" hidden>
+          <span id="user-email"></span>
+          <button class="header-button" id="logout" type="button">Uitloggen</button>
+        </div>
+      </div>
+    </header>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <div class="dialog-content">
+        <div class="dialog-heading">
+          <div><h2 id="settings-title">Instellingen</h2><p>Pas Oefenmaat aan jouw voorkeur aan.</p></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Sluiten">×</button>
+        </div>
+        <label class="setting-row" for="dark-mode">
+          <span>Donkere modus<small>Onthoud deze keuze op dit toestel.</small></span>
+          <input id="dark-mode" type="checkbox">
+        </label>
+      </div>
+    </dialog>
+
+    <dialog id="login-dialog" aria-labelledby="login-title">
+      <div class="dialog-content">
+        <div class="dialog-heading">
+          <div><h2 id="login-title">Welkom bij Oefenmaat</h2><p>Log in met Google of met je e-mailadres.</p></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Sluiten">×</button>
+        </div>
+        <div class="login-actions">
+          <button class="google-button" id="google-login" type="button">Doorgaan met Google</button>
+          <p class="login-divider">of met je e-mailadres</p>
+        </div>
+        <form id="login-form">
+          <div class="login-fields">
+            <label for="login-email">E-mailadres<input id="login-email" type="email" autocomplete="email" required></label>
+            <label for="login-password">Wachtwoord<input id="login-password" type="password" autocomplete="current-password" minlength="6" required></label>
+          </div>
+          <div class="login-actions">
+            <button class="primary-button" id="email-submit" type="submit">Inloggen met e-mail</button>
+            <button class="link-button" id="account-mode" type="button">Nog geen account? Account maken</button>
+          </div>
+        </form>
+        <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
+        <p class="setup-note" id="firebase-setup">Echt inloggen activeren: maak een Firebase-project, zet Google en E-mail/wachtwoord aan bij Authentication, vul de webconfig in het firebaseConfig-blok van de code in en voeg je websiteadres toe aan de toegestane domeinen. De website moet via http(s) geopend worden. Wachtwoorden worden niet op deze website opgeslagen.</p>
+      </div>
+    </dialog>
+
+    <section class="hero" aria-labelledby="welcome-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Jouw oefenplek</p>
+        <h1 id="welcome-title">Oefen op jouw tempo.</h1>
+        <p>Kies een vak en niveau. Begin makkelijk en groei stap voor stap naar moeilijker.</p>
+      </div>
+      <div class="hero-icon" aria-hidden="true">📚</div>
+    </section>
+
+    <main>
+      <div class="section-heading">
+        <div>
+          <h2>Klaar voor een oefening?</h2>
+          <p>Jij kiest wat je vandaag wilt oefenen.</p>
+        </div>
+        <div class="streak" aria-label="Score">⭐ <span id="score">0</span> juist</div>
+      </div>
+
+      <div class="layout">
+        <aside class="panel" aria-label="Oefening kiezen">
+          <h3>Stel je oefening in</h3>
+          <div class="field">
+            <label for="subject">Vak</label>
+            <select id="subject">
+              <option value="Nederlands">Nederlands</option>
+              <option value="Frans">Frans</option>
+              <option value="Wiskunde">Wiskunde</option>
+              <option value="Natuurwetenschappen">Natuurwetenschappen</option>
+              <option value="Geschiedenis">Geschiedenis</option>
+              <option value="Aardrijkskunde">Aardrijkskunde</option>
+              <option value="Techniek">Techniek</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="level">Niveau</label>
+              <select id="level">
+                <option value="1B">1B</option>
+                <option value="1A">1A</option>
+                <option value="2B">2B</option>
+                <option value="2A">2A</option>
+                <option value="3B">3B</option>
+                <option value="3A">3A</option>
+                <option value="4B">4B</option>
+                <option value="4A">4A</option>
+                <option value="5B">5B</option>
+                <option value="5A">5A</option>
+                <option value="6B">6B</option>
+                <option value="6A">6A</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="difficulty">Moeilijkheid</label>
+              <select id="difficulty">
+                <option value="Makkelijk">Makkelijk</option>
+                <option value="Gemiddeld">Gemiddeld</option>
+                <option value="Uitdagend">Uitdagend</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">Kies je startniveau. Na elk antwoord ga je automatisch een stapje verder, van makkelijk tot uitdagend.</p>
+          <p class="login-status">De leerstof is algemene oefenstof; leerplannen kunnen per school verschillen.</p>
+          <p class="question-count">756 oefenvragen · 7 vakken · 1B t/m 6A</p>
+        </aside>
+
+        <section class="exercise" aria-labelledby="question">
+          <div class="exercise-top">
+            <span class="tag" id="exercise-tag">Nederlands · 1B · Makkelijk</span>
+            <span class="score" id="progress-label">Oefening 1</span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Vooruitgang" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="progress-bar"></span>
+          </div>
+          <p class="question-label" id="question-label">Kies het juiste antwoord</p>
+          <h3 class="question" id="question"></h3>
+          <div class="answers" id="answers" role="group" aria-label="Antwoorden"></div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <div class="exercise-bottom">
+            <button class="text-button" id="reset" type="button">Opnieuw beginnen</button>
+            <button class="primary-button" id="next" type="button" disabled>Volgende vraag →</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>Oefenmaat · Leren mag stap voor stap gaan.</footer>
+  </div>
+
+  <script>
+    const questions = {
+      Nederlands: {
+        "1B": {
+          Makkelijk: { text: "Welk woord is het werkwoord in deze zin: “De hond rent in de tuin.”", options: ["hond", "rent", "tuin"], answer: "rent", explanation: "“Rent” zegt wat de hond doet. Dat is het werkwoord." },
+          Gemiddeld: { type: "input", text: "Vul het juiste woord in: “___ boek ligt op tafel.”", answer: "het", explanation: "We zeggen “het boek”." },
+          Uitdagend: { text: "Welk woord is een bijvoeglijk naamwoord in: “De kleine kat slaapt.”", options: ["kleine", "kat", "slaapt"], answer: "kleine", explanation: "“Kleine” vertelt hoe de kat is." }
+        },
+        "1A": {
+          Makkelijk: { text: "Wat is het tegenovergestelde van “vroeg”?", options: ["laat", "snel", "kort"], answer: "laat", explanation: "“Laat” is het tegenovergestelde van “vroeg”." },
+          Gemiddeld: { text: "Welke zin heeft de juiste leestekens?", options: ["Waar woon jij.", "Waar woon jij?", "Waar woon jij!?"], answer: "Waar woon jij?", explanation: "Een gewone vraag eindigt met een vraagteken." },
+          Uitdagend: { text: "Welk woord is het onderwerp in: “Mila leest een spannend boek.”", options: ["Mila", "leest", "boek"], answer: "Mila", explanation: "Wie leest? Mila. Daarom is “Mila” het onderwerp." }
+        }
+      },
+      Wiskunde: {
+        "1B": {
+          Makkelijk: { text: "Wat is 8 + 7?", options: ["14", "15", "16"], answer: "15", explanation: "8 + 7 = 15." },
+          Gemiddeld: { text: "Je verdeelt 24 koekjes eerlijk over 4 kinderen. Hoeveel krijgt elk kind?", options: ["5", "6", "8"], answer: "6", explanation: "24 gedeeld door 4 is 6." },
+          Uitdagend: { text: "Een schrift kost €3. Hoeveel kosten 4 schriften?", options: ["€7", "€12", "€14"], answer: "€12", explanation: "4 × €3 = €12." }
+        },
+        "1A": {
+          Makkelijk: { text: "Wat is 9 × 6?", options: ["45", "54", "63"], answer: "54", explanation: "9 × 6 = 54." },
+          Gemiddeld: { type: "input", text: "Hoeveel is de helft van 3/4? Vereenvoudig je antwoord.", answer: "3/8", explanation: "De helft van 3/4 is 3/4 ÷ 2 = 3/8." },
+          Uitdagend: { text: "Een trui kost €40 en krijgt 25% korting. Wat is de nieuwe prijs?", options: ["€10", "€25", "€30"], answer: "€30", explanation: "25% van €40 is €10. €40 − €10 = €30." }
+        }
+      },
+      Natuurwetenschappen: {
+        "1B": {
+          Makkelijk: { text: "In welke toestand is water als het ijs is?", options: ["Vast", "Vloeibaar", "Gasvormig"], answer: "Vast", explanation: "IJs is water in vaste vorm." },
+          Gemiddeld: { text: "Welk lichaamsdeel gebruik je om te ruiken?", options: ["Oren", "Neus", "Tong"], answer: "Neus", explanation: "Met je neus neem je geuren waar." },
+          Uitdagend: { text: "Wat heeft een plant vooral nodig om te groeien?", options: ["Licht, water en lucht", "Alleen aarde", "Alleen warmte"], answer: "Licht, water en lucht", explanation: "Planten hebben onder andere licht, water en lucht nodig." }
+        },
+        "1A": {
+          Makkelijk: { text: "Welk orgaan pompt bloed door je lichaam?", options: ["Longen", "Hart", "Maag"], answer: "Hart", explanation: "Het hart pompt bloed door je lichaam." },
+          Gemiddeld: { text: "Wat gebeurt er met water als het kookt?", options: ["Het bevriest", "Het verdampt", "Het wordt ijs"], answer: "Het verdampt", explanation: "Bij koken verandert vloeibaar water in waterdamp." },
+          Uitdagend: { text: "In een voedselketen eten slakken planten en eten vogels slakken. Wat is de voedselketen?", options: ["Vogel → plant → slak", "Plant → slak → vogel", "Slak → vogel → plant"], answer: "Plant → slak → vogel", explanation: "De slak eet de plant en de vogel eet de slak." }
+        }
+      },
+      Frans: {
+        "1B": {
+          Makkelijk: { text: "Hoe zeg je “Hallo” in het Frans?", options: ["Bonjour", "Merci", "Au revoir"], answer: "Bonjour", explanation: "“Bonjour” betekent “goedendag” of “hallo”." },
+          Gemiddeld: { type: "input", text: "Welk lidwoord hoort bij “école” (school)?", answer: "l'", explanation: "“École” begint met een klinker: je gebruikt “l'”." },
+          Uitdagend: { text: "Hoe zeg je “Ik heet Alex” in het Frans?", options: ["Je m'appelle Alex.", "Tu t'appelles Alex.", "Il s'appelle Alex."], answer: "Je m'appelle Alex.", explanation: "“Je m'appelle” betekent “ik heet”." }
+        },
+        "1A": {
+          Makkelijk: { text: "Wat betekent “merci”?", options: ["Alsjeblieft", "Dank je", "Tot ziens"], answer: "Dank je", explanation: "“Merci” betekent “dank je”." },
+          Gemiddeld: { type: "input", text: "Vul aan: “Nous ___ français.” (Wij spreken Frans.)", answer: "parlons", explanation: "Bij “nous” hoort de werkwoordsvorm “parlons”." },
+          Uitdagend: { text: "Hoe zeg je “Ik ben twaalf jaar oud” in het Frans?", options: ["J'ai douze ans.", "Je suis douze ans.", "Il a douze ans."], answer: "J'ai douze ans.", explanation: "In het Frans zeg je letterlijk “Ik heb twaalf jaar”." }
+        }
+      },
+      Geschiedenis: {
+        "1B": {
+          Makkelijk: { text: "Welke periode kwam eerst?", options: ["Prehistorie", "Middeleeuwen", "Moderne tijd"], answer: "Prehistorie", explanation: "De prehistorie kwam vóór de Middeleeuwen." },
+          Gemiddeld: { text: "Wat kan een historische bron zijn?", options: ["Een oude brief", "Een verzonnen sprookje", "Een rekenmachine"], answer: "Een oude brief", explanation: "Een brief uit het verleden kan informatie geven over toen." },
+          Uitdagend: { text: "In welke jaren loopt de 15e eeuw?", options: ["1401–1500", "1501–1600", "1301–1400"], answer: "1401–1500", explanation: "De 15e eeuw loopt van 1401 tot en met 1500." }
+        },
+        "1A": {
+          Makkelijk: { type: "truefalse", text: "De oude Egyptenaren bouwden piramides. Juist of fout?", answer: "Juist", explanation: "De oude Egyptenaren bouwden grote piramides, onder andere als graven." },
+          Gemiddeld: { text: "Wat is meestal een primaire historische bron?", options: ["Een dagboek uit die tijd", "Een moderne roman over vroeger", "Een hedendaagse film"], answer: "Een dagboek uit die tijd", explanation: "Een primaire bron is gemaakt in de periode die je onderzoekt." },
+          Uitdagend: { text: "Wat veranderde er tijdens de Industriële Revolutie?", options: ["Meer werk gebeurde met machines in fabrieken", "Mensen stopten met landbouw", "Er kwamen geen nieuwe uitvindingen"], answer: "Meer werk gebeurde met machines in fabrieken", explanation: "Machines en fabrieken veranderden hoe veel producten werden gemaakt." }
+        }
+      },
+      Aardrijkskunde: {
+        "1B": {
+          Makkelijk: { text: "In welke windrichting komt de zon ongeveer op?", options: ["Oosten", "Westen", "Noorden"], answer: "Oosten", explanation: "De zon komt ongeveer op in het oosten." },
+          Gemiddeld: { text: "Wat is de hoofdstad van België?", options: ["Antwerpen", "Brussel", "Gent"], answer: "Brussel", explanation: "Brussel is de hoofdstad van België." },
+          Uitdagend: { text: "Wat beschrijft het weer?", options: ["De toestand van de lucht op een bepaalde dag", "Het gemiddelde klimaat over vele jaren", "De hoogte van een berg"], answer: "De toestand van de lucht op een bepaalde dag", explanation: "Weer gaat over bijvoorbeeld temperatuur en regen op korte termijn." }
+        },
+        "1A": {
+          Makkelijk: { type: "truefalse", text: "De evenaar verdeelt de aarde in een noordelijk en zuidelijk halfrond. Juist of fout?", answer: "Juist", explanation: "De evenaar loopt rond het midden van de aarde." },
+          Gemiddeld: { text: "Welke richting ligt tegenover het oosten?", options: ["Noorden", "Zuiden", "Westen"], answer: "Westen", explanation: "Westen ligt tegenover het oosten." },
+          Uitdagend: { text: "Waarvoor gebruik je de legende op een kaart?", options: ["Om de symbolen op de kaart te begrijpen", "Om de datum te vinden", "Om de afstand tot de maan te meten"], answer: "Om de symbolen op de kaart te begrijpen", explanation: "De kaartlegende legt uit wat de kleuren en symbolen betekenen." }
+        }
+      },
+      Techniek: {
+        "1B": {
+          Makkelijk: { text: "Welk gereedschap gebruik je om een schroef vast te draaien?", options: ["Schroevendraaier", "Liniaal", "Kwast"], answer: "Schroevendraaier", explanation: "Met een schroevendraaier draai je schroeven vast of los." },
+          Gemiddeld: { text: "Welk materiaal geleidt elektriciteit goed?", options: ["Koper", "Rubber", "Droog hout"], answer: "Koper", explanation: "Koper is een metaal en geleidt elektriciteit goed." },
+          Uitdagend: { text: "Wat kan een katrol doen?", options: ["De richting van een kracht veranderen", "Een voorwerp laten verdwijnen", "Elektriciteit opslaan"], answer: "De richting van een kracht veranderen", explanation: "Met een katrol kun je de richting waarin je trekt veranderen." }
+        },
+        "1A": {
+          Makkelijk: { text: "Wat levert een batterij aan een eenvoudige lampkring?", options: ["Elektrische energie", "Geluid", "Water"], answer: "Elektrische energie", explanation: "De batterij levert elektrische energie aan de lampkring." },
+          Gemiddeld: { text: "Wat gebeurt er in een serieschakeling als één lampje stukgaat?", options: ["Alle lampjes gaan uit", "De andere lampjes worden batterijen", "Er verandert niets"], answer: "Alle lampjes gaan uit", explanation: "In een serieschakeling wordt de stroomkring onderbroken." },
+          Uitdagend: { text: "Twee tandwielen grijpen rechtstreeks in elkaar. In welke richting draaien ze?", options: ["In tegengestelde richting", "In dezelfde richting", "Ze draaien nooit"], answer: "In tegengestelde richting", explanation: "Twee tandwielen die in elkaar grijpen draaien tegengesteld." }
+        }
+      }
+    };
+
+    const advancedFacts = {
+      Nederlands: [
+        { text: "Wat is het onderwerp in: “De leerlingen bespreken het boek.”", answer: "leerlingen", wrong: ["bespreken", "boek"], statement: "In “De leerlingen bespreken het boek” is “leerlingen” het onderwerp.", inputText: "Typ het onderwerp in: “De leerlingen bespreken het boek.”", explanation: "Wie bespreken het boek? De leerlingen." },
+        { text: "Wat is de persoonsvorm in: “Morgen vertrekken we vroeg.”", answer: "vertrekken", wrong: ["morgen", "vroeg"], statement: "In “Morgen vertrekken we vroeg” is “vertrekken” de persoonsvorm.", inputText: "Typ de persoonsvorm in: “Morgen vertrekken we vroeg.”", explanation: "De persoonsvorm is het werkwoord dat verandert als je de zin in een andere tijd zet." },
+        { text: "Welk woord is een bijvoeglijk naamwoord in: “De oude brug werd hersteld.”", answer: "oude", wrong: ["brug", "hersteld"], statement: "In “De oude brug werd hersteld” zegt “oude” iets over de brug.", inputText: "Typ het bijvoeglijk naamwoord in: “De oude brug werd hersteld.”", explanation: "“Oude” vertelt wat voor brug het is." },
+        { text: "Wat is het onderwerp in: “De spelers trainden na de wedstrijd.”", answer: "spelers", wrong: ["trainden", "wedstrijd"], statement: "“Spelers” is het onderwerp in “De spelers trainden na de wedstrijd.”", inputText: "Typ het onderwerp in: “De spelers trainden na de wedstrijd.”", explanation: "Wie trainden? De spelers." },
+        { text: "Wat is de persoonsvorm in: “De bibliothecaris ordende de boeken.”", answer: "ordende", wrong: ["bibliothecaris", "boeken"], statement: "“Ordende” is de persoonsvorm in “De bibliothecaris ordende de boeken.”", inputText: "Typ de persoonsvorm in: “De bibliothecaris ordende de boeken.”", explanation: "De zin staat in de verleden tijd; “ordende” is de persoonsvorm." },
+        { text: "Welk woord is het lijdend voorwerp in: “Mina schreef een verslag.”", answer: "verslag", wrong: ["Mina", "schreef"], statement: "“Een verslag” is het lijdend voorwerp in “Mina schreef een verslag.”", inputText: "Typ het lijdend voorwerp in: “Mina schreef een verslag.”", explanation: "Wat schreef Mina? Een verslag." },
+        { text: "Wat is het onderwerp in: “Hoewel het regende, fietsten de buren naar huis.”", answer: "buren", wrong: ["regende", "huis"], statement: "“De buren” is het onderwerp van “fietsten naar huis.”", inputText: "Typ het onderwerp van de hoofdzin: “Hoewel het regende, fietsten de buren naar huis.”", explanation: "Wie fietsten naar huis? De buren." },
+        { text: "Wat is de persoonsvorm in: “De onderzoekers hebben de resultaten vergeleken.”", answer: "hebben", wrong: ["onderzoekers", "vergeleken"], statement: "“Hebben” is de persoonsvorm in “De onderzoekers hebben de resultaten vergeleken.”", inputText: "Typ de persoonsvorm in: “De onderzoekers hebben de resultaten vergeleken.”", explanation: "De persoonsvorm verandert als je de tijd van de zin verandert." },
+        { text: "Welk woord is het voegwoord in: “Ik bleef thuis omdat ik ziek was.”", answer: "omdat", wrong: ["thuis", "ziek"], statement: "“Omdat” verbindt de twee delen van de zin.", inputText: "Typ het voegwoord in: “Ik bleef thuis omdat ik ziek was.”", explanation: "Een voegwoord verbindt woorden of zinnen." },
+        { text: "Wat is het onderwerp in: “Na lang zoeken vonden de wandelaars de route.”", answer: "wandelaars", wrong: ["zoeken", "route"], statement: "“De wandelaars” is het onderwerp in “Na lang zoeken vonden de wandelaars de route.”", inputText: "Typ het onderwerp in: “Na lang zoeken vonden de wandelaars de route.”", explanation: "Wie vonden de route? De wandelaars." },
+        { text: "Wat is de persoonsvorm in: “De plannen zullen morgen worden besproken.”", answer: "zullen", wrong: ["plannen", "besproken"], statement: "“Zullen” is de persoonsvorm in “De plannen zullen morgen worden besproken.”", inputText: "Typ de persoonsvorm in: “De plannen zullen morgen worden besproken.”", explanation: "“Zullen” verandert mee met het onderwerp en is de persoonsvorm." },
+        { text: "Welk woord is het voegwoord in: “We vertrekken zodra iedereen klaar is.”", answer: "zodra", wrong: ["vertrekken", "iedereen"], statement: "“Zodra” verbindt de hoofdzin met de bijzin.", inputText: "Typ het voegwoord in: “We vertrekken zodra iedereen klaar is.”", explanation: "“Zodra” leidt de bijzin in en verbindt die met de hoofdzin." }
+      ],
+      Frans: [
+        { text: "Wat betekent “la famille”?", answer: "de familie", wrong: ["de school", "de stad"], statement: "“La famille” betekent “de familie”.", inputText: "Vertaal “la famille” naar het Nederlands.", explanation: "“La famille” betekent “de familie”." },
+        { text: "Wat betekent “le travail”?", answer: "het werk", wrong: ["de vakantie", "de winkel"], statement: "“Le travail” betekent “het werk”.", inputText: "Vertaal “le travail” naar het Nederlands.", explanation: "“Le travail” betekent “het werk”." },
+        { text: "Wat betekent “la santé”?", answer: "de gezondheid", wrong: ["de waarheid", "de snelheid"], statement: "“La santé” betekent “de gezondheid”.", inputText: "Vertaal “la santé” naar het Nederlands.", explanation: "“La santé” betekent “de gezondheid”." },
+        { text: "Wat betekent “choisir”?", answer: "kiezen", wrong: ["sluiten", "luisteren"], statement: "“Choisir” betekent “kiezen”.", inputText: "Vertaal “choisir” naar het Nederlands.", explanation: "“Choisir” is een Frans werkwoord en betekent “kiezen”." },
+        { text: "Wat betekent “la bibliothèque”?", answer: "de bibliotheek", wrong: ["de boekhandel", "de klas"], statement: "“La bibliothèque” betekent “de bibliotheek”.", inputText: "Vertaal “la bibliothèque” naar het Nederlands.", explanation: "“La bibliothèque” betekent “de bibliotheek”." },
+        { text: "Wat betekent “prendre une décision”?", answer: "een beslissing nemen", wrong: ["een vraag stellen", "een afspraak maken"], statement: "“Prendre une décision” betekent “een beslissing nemen”.", inputText: "Vertaal “prendre une décision” naar het Nederlands.", explanation: "Letterlijk: een beslissing nemen." },
+        { text: "Wat betekent “l'environnement”?", answer: "het milieu", wrong: ["het landschap", "het gebouw"], statement: "“L'environnement” betekent “het milieu”.", inputText: "Vertaal “l'environnement” naar het Nederlands.", explanation: "“L'environnement” betekent “het milieu” of “de omgeving”." },
+        { text: "Wat betekent “réussir”?", answer: "slagen", wrong: ["herinneren", "vergelijken"], statement: "“Réussir” betekent “slagen”.", inputText: "Vertaal “réussir” naar het Nederlands.", explanation: "“Réussir” betekent “slagen” of “iets succesvol doen”." },
+        { text: "Wat betekent “la confiance”?", answer: "het vertrouwen", wrong: ["de kans", "de kennis"], statement: "“La confiance” betekent “het vertrouwen”.", inputText: "Vertaal “la confiance” naar het Nederlands.", explanation: "“La confiance” betekent “het vertrouwen”." },
+        { text: "Wat betekent “cependant”?", answer: "echter", wrong: ["daarom", "misschien"], statement: "“Cependant” betekent “echter”.", inputText: "Vertaal “cependant” naar het Nederlands.", explanation: "“Cependant” gebruik je om een tegenstelling aan te geven: “echter”." },
+        { text: "Wat betekent “s'améliorer”?", answer: "beter worden", wrong: ["zich haasten", "zich vergissen"], statement: "“S'améliorer” betekent “beter worden”.", inputText: "Vertaal “s'améliorer” naar het Nederlands.", explanation: "“S'améliorer” betekent “beter worden” of “zich verbeteren”." },
+        { text: "Wat betekent “la société”?", answer: "de samenleving", wrong: ["de wetenschap", "de herinnering"], statement: "“La société” betekent “de samenleving”.", inputText: "Vertaal “la société” naar het Nederlands.", explanation: "“La société” betekent “de samenleving”." }
+      ],
+      Natuurwetenschappen: [
+        { text: "Wat is de kleinste bouwsteen van een levend organisme?", answer: "de cel", wrong: ["het orgaan", "het skelet"], statement: "Een cel is de kleinste bouwsteen van een levend organisme.", inputText: "Typ de kleinste bouwsteen van een levend organisme.", explanation: "Alle levende organismen bestaan uit één of meer cellen." },
+        { text: "Welk proces gebruiken groene planten om suikers te maken met licht?", answer: "fotosynthese", wrong: ["vertering", "verdamping"], statement: "Planten gebruiken fotosynthese om met licht suikers te maken.", inputText: "Typ het proces waarmee planten met licht suikers maken.", explanation: "Bij fotosynthese gebruiken planten licht, water en koolstofdioxide." },
+        { text: "Welke eenheid gebruik je om kracht te meten?", answer: "newton", wrong: ["watt", "liter"], statement: "Kracht wordt gemeten in newton.", inputText: "Typ de eenheid waarin kracht wordt gemeten.", explanation: "De newton (N) is de SI-eenheid voor kracht." },
+        { text: "Welk gas nemen planten op tijdens fotosynthese?", answer: "koolstofdioxide", wrong: ["zuurstof", "stikstof"], statement: "Planten nemen koolstofdioxide op tijdens fotosynthese.", inputText: "Typ het gas dat planten opnemen tijdens fotosynthese.", explanation: "Planten gebruiken koolstofdioxide en water om met licht suikers te maken." },
+        { text: "Welk deel van het bloed vervoert zuurstof?", answer: "rode bloedcellen", wrong: ["bloedplaatjes", "witte bloedcellen"], statement: "Rode bloedcellen vervoeren zuurstof door het lichaam.", inputText: "Typ welke bloedcellen zuurstof vervoeren.", explanation: "Hemoglobine in rode bloedcellen bindt zuurstof." },
+        { text: "Hoe noem je de overgang van vloeistof naar gas?", answer: "verdamping", wrong: ["bevriezing", "stolling"], statement: "Bij verdamping verandert een vloeistof in gas.", inputText: "Typ de overgang van vloeistof naar gas.", explanation: "Bij verdamping gaan deeltjes uit een vloeistof over naar de gasvorm." },
+        { text: "Welke kracht trekt voorwerpen naar de aarde?", answer: "zwaartekracht", wrong: ["magnetische kracht", "wrijvingskracht"], statement: "Zwaartekracht trekt voorwerpen naar de aarde.", inputText: "Typ de kracht die voorwerpen naar de aarde trekt.", explanation: "Zwaartekracht is de aantrekkingskracht tussen massa's." },
+        { text: "Waar vindt de gaswisseling in de longen vooral plaats?", answer: "in de longblaasjes", wrong: ["in de luchtpijp", "in het middenrif"], statement: "In de longblaasjes wordt zuurstof aan het bloed afgegeven.", inputText: "Typ waar de gaswisseling in de longen vooral gebeurt.", explanation: "De longblaasjes hebben dunne wanden waar zuurstof en koolstofdioxide worden uitgewisseld." },
+        { text: "Welke deeltjes hebben een negatieve elektrische lading?", answer: "elektronen", wrong: ["protonen", "neutronen"], statement: "Elektronen hebben een negatieve elektrische lading.", inputText: "Typ welke atoomdeeltjes negatief geladen zijn.", explanation: "In een atoom zijn elektronen negatief geladen." },
+        { text: "Hoe noem je de energie van een bewegend voorwerp?", answer: "bewegingsenergie", wrong: ["chemische energie", "kernenergie"], statement: "Een bewegend voorwerp heeft bewegingsenergie.", inputText: "Typ de energie die een bewegend voorwerp heeft.", explanation: "Bewegingsenergie is de energie die hoort bij beweging." },
+        { text: "Hoe noem je de informatie-eenheid die erfelijke eigenschappen draagt?", answer: "gen", wrong: ["weefsel", "orgaan"], statement: "Een gen bevat informatie voor erfelijke eigenschappen.", inputText: "Typ de naam van een stukje erfelijk materiaal met informatie.", explanation: "Een gen is een deel van het DNA met erfelijke informatie." },
+        { text: "Hoe noem je de rol van een soort in een ecosysteem?", answer: "niche", wrong: ["cel", "mineraal"], statement: "De niche beschrijft de rol van een soort in een ecosysteem.", inputText: "Typ de naam voor de rol van een soort in een ecosysteem.", explanation: "De ecologische niche beschrijft onder meer hoe een soort leeft en welke rol ze vervult." }
+      ],
+      Geschiedenis: [
+        { text: "Welke periode kwam vóór de Middeleeuwen?", answer: "de oudheid", wrong: ["de nieuwe tijd", "de moderne tijd"], statement: "De Oudheid kwam vóór de Middeleeuwen.", inputText: "Typ de periode vóór de Middeleeuwen.", explanation: "In de gebruikelijke Europese tijdsindeling volgt de Oudheid op de prehistorie en gaat ze vooraf aan de Middeleeuwen." },
+        { text: "Welke uitvinding hielp om boeken sneller te verspreiden in Europa?", answer: "de boekdrukkunst", wrong: ["de stoommachine", "de telefoon"], statement: "De boekdrukkunst maakte het mogelijk boeken in grotere aantallen te verspreiden.", inputText: "Typ de uitvinding waarmee boeken gedrukt konden worden.", explanation: "De boekdrukkunst maakte boeken veel toegankelijker." },
+        { text: "Welke revolutie begon in 1789 in Frankrijk?", answer: "de Franse Revolutie", wrong: ["de Industriële Revolutie", "de Amerikaanse Burgeroorlog"], statement: "De Franse Revolutie begon in 1789.", inputText: "Typ de revolutie die in 1789 in Frankrijk begon.", explanation: "De Franse Revolutie begon in 1789 en veranderde het politieke bestel." },
+        { text: "Welke machine veranderde fabriekswerk tijdens de Industriële Revolutie sterk?", answer: "de stoommachine", wrong: ["de drukpers", "de windmolen"], statement: "De stoommachine speelde een belangrijke rol in de Industriële Revolutie.", inputText: "Typ de machine die fabrieken tijdens de Industriële Revolutie aandreef.", explanation: "Stoomkracht maakte machines en vervoer op grotere schaal mogelijk." },
+        { text: "Hoe noem je een grote groep mensen die onder één bestuur leeft?", answer: "een rijk", wrong: ["een gilde", "een dorp"], statement: "Een rijk kan verschillende gebieden en volkeren omvatten.", inputText: "Typ hoe je een groot gebied met één centraal bestuur noemt.", explanation: "Een rijk bestaat vaak uit meerdere gebieden onder één gezag." },
+        { text: "Welke organisatie werd na de Tweede Wereldoorlog opgericht om internationale samenwerking te bevorderen?", answer: "de Verenigde Naties", wrong: ["de Hanze", "de Volkenbond"], statement: "De Verenigde Naties werden in 1945 opgericht.", inputText: "Typ de internationale organisatie die in 1945 werd opgericht.", explanation: "De Verenigde Naties werden opgericht om samenwerking en vrede te bevorderen." },
+        { text: "Welke periode volgde in Europa op de Middeleeuwen?", answer: "de nieuwe tijd", wrong: ["de prehistorie", "de oudheid"], statement: "In de Europese tijdsindeling volgde de Nieuwe Tijd op de Middeleeuwen.", inputText: "Typ de periode die op de Middeleeuwen volgde.", explanation: "De Nieuwe Tijd volgt op de Middeleeuwen en gaat vooraf aan de Nieuwste Tijd." },
+        { text: "In welk jaar eindigde de Tweede Wereldoorlog in Europa?", answer: "1945", wrong: ["1918", "1939"], statement: "De Tweede Wereldoorlog in Europa eindigde in 1945.", inputText: "Typ het jaar waarin de Tweede Wereldoorlog in Europa eindigde.", explanation: "De Duitse capitulatie in Europa was in mei 1945." },
+        { text: "Hoe noem je het bestuur waarbij burgers vertegenwoordigers kiezen?", answer: "democratie", wrong: ["monarchie", "dictatuur"], statement: "In een democratie kunnen burgers invloed uitoefenen op het bestuur.", inputText: "Typ de bestuursvorm waarin burgers vertegenwoordigers kiezen.", explanation: "Democratie betekent dat burgers mee beslissen, vaak via verkiezingen." },
+        { text: "Welke ontwikkeling maakte snelle communicatie over lange afstanden mogelijk in de 19e eeuw?", answer: "de telegraaf", wrong: ["de boekdrukkunst", "de ploeg"], statement: "De telegraaf maakte berichten over lange afstanden veel sneller.", inputText: "Typ het communicatiemiddel dat berichten via elektrische signalen verstuurde.", explanation: "Met de telegraaf konden berichten via elektrische signalen worden verzonden." },
+        { text: "Welk conflict eindigde in 1918?", answer: "de Eerste Wereldoorlog", wrong: ["de Tweede Wereldoorlog", "de Franse Revolutie"], statement: "De Eerste Wereldoorlog eindigde in 1918.", inputText: "Typ de wereldoorlog die in 1918 eindigde.", explanation: "De wapenstilstand die de gevechten beëindigde, werd in 1918 gesloten." },
+        { text: "Hoe noem je het systematisch uitroeien van een bevolkingsgroep?", answer: "genocide", wrong: ["migratie", "industrialisatie"], statement: "Genocide is het opzettelijk vernietigen van een nationale, etnische, raciale of religieuze groep.", inputText: "Typ de term voor het opzettelijk uitroeien van een bevolkingsgroep.", explanation: "Genocide is een internationaal erkende misdaad." }
+      ],
+      Aardrijkskunde: [
+        { text: "Welk werelddeel ligt ten zuiden van Europa?", answer: "Afrika", wrong: ["Noord-Amerika", "Azië"], statement: "Afrika ligt ten zuiden van Europa.", inputText: "Typ het werelddeel dat direct ten zuiden van Europa ligt.", explanation: "De Middellandse Zee ligt tussen Europa en Afrika." },
+        { text: "Welke lijn verdeelt de aarde in een noordelijk en zuidelijk halfrond?", answer: "de evenaar", wrong: ["de nulmeridiaan", "de poolcirkel"], statement: "De evenaar verdeelt de aarde in een noordelijk en zuidelijk halfrond.", inputText: "Typ de denkbeeldige lijn rond het midden van de aarde.", explanation: "De evenaar ligt op 0 graden breedte." },
+        { text: "Hoe noem je de gemiddelde weersomstandigheden over een lange periode?", answer: "het klimaat", wrong: ["het weerbericht", "de neerslag"], statement: "Klimaat beschrijft gemiddelde weersomstandigheden over een lange periode.", inputText: "Typ de naam voor gemiddelde weersomstandigheden over lange tijd.", explanation: "Klimaat wordt over een lange periode bestudeerd." },
+        { text: "Welke oceaan ligt tussen Europa en Noord-Amerika?", answer: "de Atlantische Oceaan", wrong: ["de Indische Oceaan", "de Grote Oceaan"], statement: "De Atlantische Oceaan ligt tussen Europa en Noord-Amerika.", inputText: "Typ de oceaan tussen Europa en Noord-Amerika.", explanation: "De Atlantische Oceaan scheidt Europa en Afrika van Noord- en Zuid-Amerika." },
+        { text: "Welke beweging van de aarde veroorzaakt dag en nacht?", answer: "de draaiing om de aardas", wrong: ["de omloop rond de zon", "de beweging van de maan"], statement: "De draaiing van de aarde om haar as veroorzaakt dag en nacht.", inputText: "Typ welke beweging van de aarde dag en nacht veroorzaakt.", explanation: "De aarde draait ongeveer elke 24 uur om haar as." },
+        { text: "Hoe noem je het dichtbevolkte gebied rond een grote stad?", answer: "een stedelijke agglomeratie", wrong: ["een poolgebied", "een landbouwzone"], statement: "Een stedelijke agglomeratie bestaat uit een stad en de omliggende bebouwde gebieden.", inputText: "Typ de naam voor een stad met haar aaneengegroeide voorsteden.", explanation: "Een agglomeratie is een stad met dichtbebouwde omliggende gemeenten." },
+        { text: "Welke beweging van de aarde rond de zon duurt ongeveer één jaar?", answer: "de omloop", wrong: ["de dagelijkse draaiing", "de getijdenbeweging"], statement: "De omloop van de aarde rond de zon duurt ongeveer één jaar.", inputText: "Typ welke beweging van de aarde ongeveer één jaar duurt.", explanation: "De aarde doet ongeveer 365 dagen over één omloop rond de zon." },
+        { text: "Hoe noem je de plaats waar een rivier in zee of een meer uitmondt?", answer: "de monding", wrong: ["de bron", "de waterscheiding"], statement: "De monding is de plaats waar een rivier uitmondt.", inputText: "Typ de naam voor het einde van een rivier.", explanation: "Bij de monding komt de rivier uit in bijvoorbeeld zee of een meer." },
+        { text: "Welke kaart toont hoogteverschillen met hoogtelijnen?", answer: "een topografische kaart", wrong: ["een politieke kaart", "een straatnamenregister"], statement: "Een topografische kaart kan hoogtelijnen gebruiken om reliëf te tonen.", inputText: "Typ de kaartsoort die landschap en hoogtelijnen weergeeft.", explanation: "Topografische kaarten tonen kenmerken van het landschap op schaal." },
+        { text: "Hoe noem je de verplaatsing van mensen naar een ander land om er te wonen?", answer: "migratie", wrong: ["erosie", "verstedelijking"], statement: "Migratie is de verplaatsing van mensen om zich ergens anders te vestigen.", inputText: "Typ de term voor verhuizen naar een ander land of gebied.", explanation: "Migratie kan binnen een land of over landsgrenzen plaatsvinden." },
+        { text: "Welke kaartlijn geeft de afstand ten noorden of zuiden van de evenaar aan?", answer: "breedtegraad", wrong: ["lengtegraad", "hoogtelijn"], statement: "Breedtegraden meten de afstand ten noorden of zuiden van de evenaar.", inputText: "Typ de kaartcoördinaat die afstand vanaf de evenaar aangeeft.", explanation: "Breedte wordt gemeten in graden ten noorden of zuiden van de evenaar." },
+        { text: "Hoe noem je een langdurige periode met uitzonderlijk weinig neerslag?", answer: "droogte", wrong: ["overstroming", "moesson"], statement: "Een langdurig tekort aan neerslag kan droogte veroorzaken.", inputText: "Typ de term voor een lange periode met te weinig neerslag.", explanation: "Droogte ontstaat wanneer er langere tijd onvoldoende neerslag valt." }
+      ],
+      Techniek: [
+        { text: "Welk gereedschap gebruik je om een schroef vast te draaien?", answer: "schroevendraaier", wrong: ["zaag", "hamer"], statement: "Een schroevendraaier gebruik je om een schroef vast of los te draaien.", inputText: "Typ het gereedschap waarmee je schroeven vastdraait.", explanation: "De kop van de schroevendraaier past in de gleuf of uitsparing van de schroef." },
+        { text: "Welk onderdeel opent of sluit een elektrische stroomkring?", answer: "schakelaar", wrong: ["wiel", "isolator"], statement: "Een schakelaar kan een elektrische stroomkring openen of sluiten.", inputText: "Typ het onderdeel waarmee je een stroomkring bedient.", explanation: "Een schakelaar onderbreekt of sluit de stroomkring." },
+        { text: "Welk materiaal geleidt elektrische stroom goed?", answer: "koper", wrong: ["rubber", "glas"], statement: "Koper geleidt elektrische stroom goed.", inputText: "Typ een metaal dat vaak in elektrische draden wordt gebruikt.", explanation: "Koper is een goede elektrische geleider." },
+        { text: "Hoe noem je een materiaal dat stroom moeilijk doorlaat?", answer: "isolator", wrong: ["geleider", "magneet"], statement: "Een isolator laat elektrische stroom moeilijk door.", inputText: "Typ de naam voor een materiaal dat stroom tegenhoudt.", explanation: "Kunststof en rubber zijn voorbeelden van isolatoren." },
+        { text: "Welke eenvoudige machine bestaat uit een wiel met een groef en een touw?", answer: "katrol", wrong: ["hefboom", "wig"], statement: "Een katrol kan helpen om een last op te tillen.", inputText: "Typ de eenvoudige machine met een wiel en een touw.", explanation: "Een katrol verandert de richting van de kracht en kan tillen makkelijker maken." },
+        { text: "Welke eenheid wordt gebruikt voor elektrisch vermogen?", answer: "watt", wrong: ["volt", "ampère"], statement: "Elektrisch vermogen wordt gemeten in watt.", inputText: "Typ de eenheid van vermogen.", explanation: "Watt (W) is de eenheid van vermogen." },
+        { text: "Wat meet je met een voltmeter?", answer: "spanning", wrong: ["massa", "temperatuur"], statement: "Een voltmeter meet elektrische spanning.", inputText: "Typ de grootheid die een voltmeter meet.", explanation: "Een voltmeter meet spanning in volt." },
+        { text: "Wat gebeurt er met twee tandwielen die direct in elkaar grijpen?", answer: "Ze draaien in tegengestelde richting", wrong: ["Ze draaien altijd gelijk", "Ze stoppen meteen"], statement: "Twee tandwielen die direct in elkaar grijpen draaien tegengesteld.", inputText: "Typ hoe twee direct ingrijpende tandwielen ten opzichte van elkaar draaien.", explanation: "De tanden duwen elkaar aan en keren zo de draairichting om." },
+        { text: "Welke energieomzetting gebeurt in een zonnepaneel?", answer: "lichtenergie naar elektrische energie", wrong: ["geluid naar warmte", "bewegingsenergie naar licht"], statement: "Een zonnepaneel zet lichtenergie om in elektrische energie.", inputText: "Typ welke energie een zonnepaneel vooral omzet in elektriciteit.", explanation: "Zonnecellen zetten licht om in elektrische energie." },
+        { text: "Welk onderdeel beschermt een elektrische kring tegen een te grote stroom?", answer: "zekering", wrong: ["schakelaar", "lamp"], statement: "Een zekering onderbreekt de stroomkring bij een te grote stroom.", inputText: "Typ het beveiligingsonderdeel dat de stroomkring kan onderbreken.", explanation: "Een zekering voorkomt schade door een te grote stroom." },
+        { text: "Hoe noem je de weerstand tegen beweging tussen twee oppervlakken?", answer: "wrijving", wrong: ["spanning", "vermogen"], statement: "Wrijving werkt beweging tussen oppervlakken tegen.", inputText: "Typ de kracht die beweging tussen oppervlakken tegenwerkt.", explanation: "Wrijving ontstaat wanneer oppervlakken langs elkaar bewegen." },
+        { text: "Welk technisch document toont onderdelen en maten van een ontwerp?", answer: "technische tekening", wrong: ["stroombron", "handleiding voor gebruik"], statement: "Een technische tekening toont onderdelen, vormen en vaak maten van een ontwerp.", inputText: "Typ het document waarop een ontwerp met maten wordt weergegeven.", explanation: "Een technische tekening helpt om een ontwerp nauwkeurig te maken." }
+      ]
+    };
+
+    const additionalQuestions = {
+      Nederlands: {
+        "1B": {
+          Makkelijk: [
+            { text: "Welk woord is een zelfstandig naamwoord in: “De fiets staat buiten.”", options: ["staat", "fiets", "buiten"], answer: "fiets", explanation: "Een fiets is een ding. “Fiets” is dus een zelfstandig naamwoord." },
+            { type: "truefalse", text: "“Snel” is een werkwoord. Juist of fout?", answer: "Fout", explanation: "“Snel” vertelt hoe iets gebeurt. Het is geen werkwoord." }
+          ],
+          Gemiddeld: [
+            { type: "input", text: "Vul in: “Ik ___ elke dag naar school.”", answer: "fiets", explanation: "Bij “ik” hoort de vorm “fiets”." },
+            { text: "Welk woord is juist gespeld?", options: ["vriendelijk", "vrindelijk", "vriendelik"], answer: "vriendelijk", explanation: "Je schrijft “vriendelijk” met “ie” en “ij”." }
+          ],
+          Uitdagend: [
+            { text: "Wat is het onderwerp in: “Na school speelt Amir buiten.”", options: ["Na school", "speelt", "Amir"], answer: "Amir", explanation: "Wie speelt buiten? Amir is het onderwerp." },
+            { text: "Welk woord is een bijvoeglijk naamwoord in: “De warme soep ruikt lekker.”", options: ["warme", "soep", "ruikt"], answer: "warme", explanation: "“Warme” vertelt iets over de soep." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { text: "Welk woord betekent ongeveer hetzelfde als “blij”?", options: ["vrolijk", "boos", "moe"], answer: "vrolijk", explanation: "“Vrolijk” betekent ongeveer hetzelfde als “blij”." },
+            { text: "Wat is het meervoud van “tafel”?", options: ["tafelen", "tafels", "tafel's"], answer: "tafels", explanation: "Het meervoud van “tafel” is “tafels”." }
+          ],
+          Gemiddeld: [
+            { text: "Welke zin is een vraag?", options: ["Morgen gaan we zwemmen.", "Wanneer vertrekt de bus?", "De bus is al weg."], answer: "Wanneer vertrekt de bus?", explanation: "Deze zin stelt een vraag en eindigt met een vraagteken." },
+            { type: "truefalse", text: "“Kinderen” is het meervoud van “kind”. Juist of fout?", answer: "Juist", explanation: "Eén kind, meerdere kinderen." }
+          ],
+          Uitdagend: [
+            { text: "Wat is de persoonsvorm in: “Gisteren bakte Noor een cake.”", options: ["Gisteren", "bakte", "cake"], answer: "bakte", explanation: "De persoonsvorm verandert als je de tijd van de zin verandert." },
+            { text: "Welke zin is juist?", options: ["Omdat het regent, neem ik een paraplu mee.", "Omdat het regent neem ik, een paraplu mee.", "Omdat, het regent neem ik een paraplu mee."], answer: "Omdat het regent, neem ik een paraplu mee.", explanation: "Na de bijzin “Omdat het regent” komt hier een komma." }
+          ]
+        }
+      },
+      Wiskunde: {
+        "1B": {
+          Makkelijk: [
+            { text: "Wat is 16 − 9?", options: ["6", "7", "8"], answer: "7", explanation: "16 − 9 = 7." },
+            { type: "input", text: "Vereenvoudig de breuk 2/4.", answer: "1/2", explanation: "Deel de teller en noemer door 2: 2/4 = 1/2." }
+          ],
+          Gemiddeld: [
+            { text: "Een doos bevat 6 potloden. Hoeveel potloden zijn er in 5 dozen?", options: ["11", "25", "30"], answer: "30", explanation: "5 × 6 = 30 potloden." },
+            { type: "truefalse", text: "Twee uur is 120 minuten. Juist of fout?", answer: "Juist", explanation: "1 uur is 60 minuten, dus 2 × 60 = 120." }
+          ],
+          Uitdagend: [
+            { text: "Je hebt €20 en koopt iets van €13,75. Hoeveel geld krijg je terug?", options: ["€6,25", "€7,25", "€6,75"], answer: "€6,25", explanation: "€20,00 − €13,75 = €6,25." },
+            { text: "Een rechthoek is 5 cm lang en 3 cm breed. Wat is de omtrek?", options: ["8 cm", "15 cm", "16 cm"], answer: "16 cm", explanation: "De omtrek is 5 + 3 + 5 + 3 = 16 cm." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { text: "Wat is 72 ÷ 8?", options: ["8", "9", "10"], answer: "9", explanation: "8 × 9 = 72, dus 72 ÷ 8 = 9." },
+            { text: "Welk getal is het grootst?", options: ["0,6", "0,56", "0,65"], answer: "0,65", explanation: "0,65 is groter dan 0,60 en 0,56." }
+          ],
+          Gemiddeld: [
+            { text: "Wat is 3/5 van 20?", options: ["8", "12", "15"], answer: "12", explanation: "20 ÷ 5 = 4 en 4 × 3 = 12." },
+            { text: "Een fietser rijdt 36 km in 2 uur. Hoeveel kilometer per uur is dat?", options: ["18 km/u", "24 km/u", "72 km/u"], answer: "18 km/u", explanation: "36 km ÷ 2 uur = 18 km/u." }
+          ],
+          Uitdagend: [
+            { text: "Een jas kost €80. De prijs stijgt met 10%. Wat kost de jas daarna?", options: ["€82", "€88", "€90"], answer: "€88", explanation: "10% van €80 is €8. €80 + €8 = €88." },
+            { text: "Los op: 3 × (8 − 2) + 4.", options: ["22", "26", "34"], answer: "22", explanation: "Eerst de haakjes: 8 − 2 = 6. Dan 3 × 6 + 4 = 22." }
+          ]
+        }
+      },
+      Natuurwetenschappen: {
+        "1B": {
+          Makkelijk: [
+            { text: "Welk deel van een plant neemt water op uit de grond?", options: ["De wortels", "De bloem", "De vrucht"], answer: "De wortels", explanation: "De wortels nemen water en voedingsstoffen op uit de grond." },
+            { type: "truefalse", text: "Een dolfijn is een zoogdier. Juist of fout?", answer: "Juist", explanation: "Een dolfijn is een zoogdier en ademt lucht met longen." }
+          ],
+          Gemiddeld: [
+            { text: "Welke bron geeft licht en warmte aan de aarde?", options: ["De maan", "De zon", "Een wolk"], answer: "De zon", explanation: "De zon is de belangrijkste natuurlijke bron van licht en warmte voor de aarde." },
+            { text: "Welk zintuig gebruik je om een citroen zuur te proeven?", options: ["Je smaakzin", "Je gehoor", "Je tastzin"], answer: "Je smaakzin", explanation: "Met je smaakzin proef je smaken zoals zuur." }
+          ],
+          Uitdagend: [
+            { text: "Welke verandering maakt vloeibaar water tot ijs?", options: ["Bevriezen", "Smelten", "Verdampen"], answer: "Bevriezen", explanation: "Als water afkoelt en vast wordt, bevriest het." },
+            { text: "Wat is een producent in een eenvoudige voedselketen?", options: ["Een groene plant", "Een vos", "Een rups"], answer: "Een groene plant", explanation: "Een plant maakt zelf voedsel en is daarom een producent." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { text: "Welk gas nemen mensen op bij het ademen?", options: ["Zuurstof", "Koolstofdioxide", "Waterdamp"], answer: "Zuurstof", explanation: "Je lichaam neemt zuurstof op om goed te kunnen werken." },
+            { text: "Welke planeet is onze thuis?", options: ["Mars", "Aarde", "Jupiter"], answer: "Aarde", explanation: "Wij leven op de planeet Aarde." }
+          ],
+          Gemiddeld: [
+            { text: "Welk orgaan helpt je om zuurstof uit de lucht op te nemen?", options: ["De longen", "De maag", "De nieren"], answer: "De longen", explanation: "In de longen komt zuurstof uit de lucht in je bloed." },
+            { text: "Wat is nodig om een schaduw te vormen?", options: ["Een lichtbron en een voorwerp", "Alleen water", "Alleen geluid"], answer: "Een lichtbron en een voorwerp", explanation: "Een voorwerp houdt licht tegen en vormt zo een schaduw." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Hoe heet het proces waarbij een plant met licht suikers maakt?", answer: "fotosynthese", explanation: "Bij fotosynthese maakt een plant met behulp van licht suikers en zuurstof." },
+            { text: "In een voedselketen neemt het aantal planten sterk af. Wat kan er daarna met de planteneters gebeuren?", options: ["Er is minder voedsel voor hen", "Ze krijgen meteen meer voedsel", "Ze veranderen in planten"], answer: "Er is minder voedsel voor hen", explanation: "Planteneters hebben planten nodig als voedsel, dus er blijft minder voedsel over." }
+          ]
+        }
+      },
+      Frans: {
+        "1B": {
+          Makkelijk: [
+            { type: "input", text: "Typ in het Frans: “dank je”.", answer: "merci", explanation: "“Merci” betekent “dank je”." },
+            { type: "truefalse", text: "“Au revoir” betekent “tot ziens”. Juist of fout?", answer: "Juist", explanation: "“Au revoir” gebruik je als je afscheid neemt." }
+          ],
+          Gemiddeld: [
+            { text: "Wat betekent “un chat”?", options: ["Een hond", "Een kat", "Een vogel"], answer: "Een kat", explanation: "“Un chat” betekent “een kat”." },
+            { type: "truefalse", text: "“La” gebruik je voor een vrouwelijk zelfstandig naamwoord. Juist of fout?", answer: "Juist", explanation: "“La” is het bepaald lidwoord bij vrouwelijke woorden." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Vul in: “Tu ___ un frère.” (Jij hebt een broer.)", answer: "as", explanation: "Bij “tu” is de vorm van “avoir” (hebben) “as”." },
+            { text: "Welke vertaling past bij “Nous sommes amis”?", options: ["Wij zijn vrienden", "Jullie zijn vrienden", "Zij zijn vrienden"], answer: "Wij zijn vrienden", explanation: "“Nous” betekent “wij” en “sommes” betekent “zijn”." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { type: "input", text: "Typ in het Frans: “ja”.", answer: "oui", explanation: "“Oui” betekent “ja”." },
+            { type: "truefalse", text: "“Bonsoir” zeg je meestal 's avonds. Juist of fout?", answer: "Juist", explanation: "“Bonsoir” betekent “goedenavond”." }
+          ],
+          Gemiddeld: [
+            { text: "Wat betekent “elle est grande”?", options: ["Zij is groot", "Zij is klein", "Hij is groot"], answer: "Zij is groot", explanation: "“Elle” is “zij”, “est” is “is” en “grande” is “groot”." },
+            { type: "input", text: "Vul in: “Vous ___ français.” (Jullie spreken Frans.)", answer: "parlez", explanation: "Bij “vous” hoort de werkwoordsvorm “parlez”." }
+          ],
+          Uitdagend: [
+            { type: "truefalse", text: "“J'ai” betekent “ik heb”. Juist of fout?", answer: "Juist", explanation: "“J'ai” is de vorm “ik heb” van het werkwoord “avoir”." },
+            { type: "input", text: "Vertaal “het huis” naar het Frans: “___ maison”.", answer: "la", explanation: "“Maison” is vrouwelijk: “la maison”." }
+          ]
+        }
+      },
+      Geschiedenis: {
+        "1B": {
+          Makkelijk: [
+            { type: "truefalse", text: "De prehistorie kwam vóór de Middeleeuwen. Juist of fout?", answer: "Juist", explanation: "De prehistorie is ouder dan de Middeleeuwen." },
+            { text: "Welk voorwerp kan ons iets leren over het verleden?", options: ["Een oude munt", "Een nieuwe brooddoos", "Een lege pagina"], answer: "Een oude munt", explanation: "Een oude munt is een overblijfsel uit het verleden." }
+          ],
+          Gemiddeld: [
+            { type: "input", text: "Hoe noem je een voorwerp of tekst die informatie geeft over vroeger?", answer: "historische bron", explanation: "Een historische bron helpt ons het verleden te onderzoeken." },
+            { text: "Wie bestudeert het verleden?", options: ["Een historicus", "Een meteoroloog", "Een architect"], answer: "Een historicus", explanation: "Een historicus onderzoekt en beschrijft het verleden." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Welke eeuw hoort bij het jaar 1450?", answer: "15e eeuw", explanation: "De jaren 1401 tot en met 1500 horen bij de 15e eeuw." },
+            { type: "truefalse", text: "Een tijdlijn helpt gebeurtenissen in volgorde te zetten. Juist of fout?", answer: "Juist", explanation: "Een tijdlijn toont wanneer gebeurtenissen plaatsvonden." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { type: "input", text: "Hoe noem je een persoon die geschiedenis onderzoekt?", answer: "historicus", explanation: "Een historicus onderzoekt het verleden." },
+            { type: "truefalse", text: "Een dagboek dat iemand vroeger schreef, kan een historische bron zijn. Juist of fout?", answer: "Juist", explanation: "Een dagboek uit die tijd geeft informatie over het verleden." }
+          ],
+          Gemiddeld: [
+            { text: "Wat is het verschil tussen een primaire en secundaire bron?", options: ["Een primaire bron komt uit de onderzochte tijd", "Een primaire bron is altijd een roman", "Er is geen verschil"], answer: "Een primaire bron komt uit de onderzochte tijd", explanation: "Een primaire bron is gemaakt in de periode die je bestudeert." },
+            { type: "truefalse", text: "Een voorwerp uit een opgraving kan informatie geven over het dagelijks leven vroeger. Juist of fout?", answer: "Juist", explanation: "Archeologische vondsten geven aanwijzingen over vroegere mensen en hun leven." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Hoe heet een verandering naar productie met machines en fabrieken?", answer: "industriële revolutie", explanation: "De Industriële Revolutie veranderde productie en werk ingrijpend." },
+            { text: "Waarom vergelijken historici verschillende bronnen?", options: ["Om informatie te controleren en meerdere kanten te zien", "Om bronnen korter te maken", "Om de oudste bron te vervangen"], answer: "Om informatie te controleren en meerdere kanten te zien", explanation: "Meerdere bronnen helpen informatie te controleren en perspectieven te vergelijken." }
+          ]
+        }
+      },
+      Aardrijkskunde: {
+        "1B": {
+          Makkelijk: [
+            { type: "input", text: "Hoe heet de richting waar de zon opkomt?", answer: "oosten", explanation: "De zon komt ongeveer op in het oosten." },
+            { type: "truefalse", text: "Een kaart kan een kleinere weergave van een plek tonen. Juist of fout?", answer: "Juist", explanation: "Een kaart geeft een verkleinde weergave van een gebied." }
+          ],
+          Gemiddeld: [
+            { type: "truefalse", text: "Brussel is de hoofdstad van België. Juist of fout?", answer: "Juist", explanation: "Brussel is de hoofdstad van België." },
+            { text: "Wat vertelt de schaal van een kaart?", options: ["Hoe kaartafstand zich verhoudt tot echte afstand", "Welke taal er gesproken wordt", "Hoe oud een stad is"], answer: "Hoe kaartafstand zich verhoudt tot echte afstand", explanation: "De schaal vergelijkt afstanden op de kaart met afstanden in werkelijkheid." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Hoe noem je het gemiddelde weer in een gebied over een lange periode?", answer: "klimaat", explanation: "Klimaat beschrijft gemiddelde weersomstandigheden over een lange tijd." },
+            { type: "truefalse", text: "Een kompasnaald wijst ongeveer naar het noorden. Juist of fout?", answer: "Juist", explanation: "Een kompas helpt je de richting van het noorden te vinden." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { type: "input", text: "Welke lijn verdeelt de aarde in een noordelijk en zuidelijk halfrond?", answer: "evenaar", explanation: "De evenaar loopt rond het midden van de aarde." },
+            { text: "Welke kaart toont vooral landen en grenzen?", options: ["Een politieke kaart", "Een weerskaart", "Een wegenplan"], answer: "Een politieke kaart", explanation: "Een politieke kaart toont landen, grenzen en vaak hoofdsteden." }
+          ],
+          Gemiddeld: [
+            { type: "truefalse", text: "Westen ligt tegenover oosten. Juist of fout?", answer: "Juist", explanation: "West en oost zijn tegengestelde windrichtingen." },
+            { type: "input", text: "Hoe heet een boek met kaarten?", answer: "atlas", explanation: "Een atlas is een verzameling kaarten." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Hoe heet de verklaring van symbolen op een kaart?", answer: "legende", explanation: "De legende legt uit wat symbolen en kleuren betekenen." },
+            { text: "Welke informatie vind je vooral op een reli kaart?", options: ["Hoogteverschillen en landschap", "De taal van inwoners", "De leeftijd van gebouwen"], answer: "Hoogteverschillen en landschap", explanation: "Een reli kaart toont hoogteverschillen in het landschap." }
+          ]
+        }
+      },
+      Techniek: {
+        "1B": {
+          Makkelijk: [
+            { type: "input", text: "Welk gereedschap gebruik je om een schroef vast te draaien?", answer: "schroevendraaier", explanation: "Een schroevendraaier is bedoeld voor schroeven." },
+            { type: "truefalse", text: "Een liniaal helpt om een rechte lijn te tekenen. Juist of fout?", answer: "Juist", explanation: "Je gebruikt een liniaal om rechte lijnen te tekenen en lengtes te meten." }
+          ],
+          Gemiddeld: [
+            { type: "truefalse", text: "Koper geleidt elektriciteit goed. Juist of fout?", answer: "Juist", explanation: "Koper is een goede elektrische geleider." },
+            { text: "Welk materiaal is meestal een isolator?", options: ["Rubber", "Koper", "Aluminium"], answer: "Rubber", explanation: "Rubber laat elektrische stroom meestal niet goed door." }
+          ],
+          Uitdagend: [
+            { type: "input", text: "Hoe heet een eenvoudige machine met een wiel en een touw om iets op te tillen?", answer: "katrol", explanation: "Een katrol bestaat uit een wiel waarover een touw loopt." },
+            { type: "truefalse", text: "Een hefboom kan helpen om met minder moeite iets op te tillen. Juist of fout?", answer: "Juist", explanation: "Een hefboom kan de benodigde kracht verkleinen." }
+          ]
+        },
+        "1A": {
+          Makkelijk: [
+            { type: "truefalse", text: "Een batterij kan elektrische energie leveren aan een lampje. Juist of fout?", answer: "Juist", explanation: "De batterij is de energiebron in deze eenvoudige stroomkring." },
+            { text: "Welk onderdeel laat een stroomkring openen of sluiten?", options: ["Schakelaar", "Wiel", "Liniaal"], answer: "Schakelaar", explanation: "Met een schakelaar onderbreek of sluit je de stroomkring." }
+          ],
+          Gemiddeld: [
+            { type: "input", text: "Hoe noem je een materiaal dat stroom moeilijk doorlaat?", answer: "isolator", explanation: "Een isolator laat elektrische stroom moeilijk door." },
+            { type: "truefalse", text: "In een serieschakeling kan een onderbreking alle lampjes uitzetten. Juist of fout?", answer: "Juist", explanation: "Een onderbreking verbreekt de hele stroomkring." }
+          ],
+          Uitdagend: [
+            { type: "truefalse", text: "Twee tandwielen die direct in elkaar grijpen draaien in tegengestelde richting. Juist of fout?", answer: "Juist", explanation: "De tanden duwen elkaar aan, waardoor de draairichtingen tegengesteld zijn." },
+            { text: "Wat gebeurt er met een klein tandwiel dat door een groter tandwiel wordt aangedreven?", options: ["Het draait sneller", "Het draait altijd even snel", "Het stopt meteen"], answer: "Het draait sneller", explanation: "Een kleiner aangedreven tandwiel maakt meer omwentelingen in dezelfde tijd." }
+          ]
+        }
+      }
+    };
+
+    const subjectSelect = document.querySelector("#subject");
+    const levelSelect = document.querySelector("#level");
+    const difficultySelect = document.querySelector("#difficulty");
+    const questionElement = document.querySelector("#question");
+    const questionLabel = document.querySelector("#question-label");
+    const answersElement = document.querySelector("#answers");
+    const feedbackElement = document.querySelector("#feedback");
+    const nextButton = document.querySelector("#next");
+    const scoreElement = document.querySelector("#score");
+    const progressBar = document.querySelector("#progress-bar");
+    const progress = document.querySelector(".progress");
+    const progressLabel = document.querySelector("#progress-label");
+    const exerciseTag = document.querySelector("#exercise-tag");
+    const settingsDialog = document.querySelector("#settings-dialog");
+    const loginDialog = document.querySelector("#login-dialog");
+    const darkModeToggle = document.querySelector("#dark-mode");
+
+    const savedTheme = localStorage.getItem("oefenmaat-theme");
+    darkModeToggle.checked = savedTheme === "dark";
+    document.body.classList.toggle("dark", darkModeToggle.checked);
+
+    document.querySelector("#settings-open").addEventListener("click", () => settingsDialog.showModal());
+    document.querySelector("#login-open").addEventListener("click", () => loginDialog.showModal());
+    document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+      button.addEventListener("click", () => button.closest("dialog").close());
+    });
+    darkModeToggle.addEventListener("change", () => {
+      document.body.classList.toggle("dark", darkModeToggle.checked);
+      localStorage.setItem("oefenmaat-theme", darkModeToggle.checked ? "dark" : "light");
+    });
+
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: ""
+    };
+    const firebaseConfigured = Object.values(firebaseConfig).every((value) => value.length > 0);
+    const loginStatus = document.querySelector("#login-status");
+    const googleLoginButton = document.querySelector("#google-login");
+    const emailSubmitButton = document.querySelector("#email-submit");
+    const accountModeButton = document.querySelector("#account-mode");
+    const loginForm = document.querySelector("#login-form");
+    const loginEmail = document.querySelector("#login-email");
+    const loginPassword = document.querySelector("#login-password");
+    const loginOpenButton = document.querySelector("#login-open");
+    const userChip = document.querySelector("#user-chip");
+    let firebaseAuth;
+    let firebaseAuthSdk;
+    let creatingAccount = false;
+
+    googleLoginButton.disabled = !firebaseConfigured;
+    emailSubmitButton.disabled = !firebaseConfigured;
+    if (!firebaseConfigured) {
+      loginStatus.textContent = "Firebase is nog niet ingesteld. De aanmeldknoppen werken zodra de webconfig is ingevuld.";
+    }
+
+    async function initializeFirebase() {
+      if (!firebaseConfigured) throw new Error("Vul eerst de Firebase webconfig in de code in.");
+      if (firebaseAuth) return firebaseAuth;
+
+      const version = "11.10.0";
+      const [appSdk, authSdk] = await Promise.all([
+        import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
+        import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`)
+      ]);
+      const app = appSdk.initializeApp(firebaseConfig);
+      firebaseAuth = authSdk.getAuth(app);
+      firebaseAuthSdk = authSdk;
+      authSdk.onAuthStateChanged(firebaseAuth, (user) => {
+        loginOpenButton.hidden = Boolean(user);
+        userChip.hidden = !user;
+        document.querySelector("#user-email").textContent = user ? (user.email || "Ingelogd") : "";
+        if (user && loginDialog.open) loginDialog.close();
+      });
+      return firebaseAuth;
+    }
+
+    function showAuthError(error) {
+      loginStatus.textContent = `Aanmelden mislukt: ${error.message}`;
+    }
+
+    if (firebaseConfigured) {
+      initializeFirebase().catch(showAuthError);
+    }
+
+    googleLoginButton.addEventListener("click", async () => {
+      try {
+        const auth = await initializeFirebase();
+        await firebaseAuthSdk.signInWithPopup(auth, new firebaseAuthSdk.GoogleAuthProvider());
+      } catch (error) {
+        showAuthError(error);
+      }
+    });
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const auth = await initializeFirebase();
+        if (creatingAccount) {
+          await firebaseAuthSdk.createUserWithEmailAndPassword(auth, loginEmail.value, loginPassword.value);
+        } else {
+          await firebaseAuthSdk.signInWithEmailAndPassword(auth, loginEmail.value, loginPassword.value);
+        }
+      } catch (error) {
+        showAuthError(error);
+      }
+    });
+
+    accountModeButton.addEventListener("click", () => {
+      creatingAccount = !creatingAccount;
+      emailSubmitButton.textContent = creatingAccount ? "Account maken" : "Inloggen met e-mail";
+      accountModeButton.textContent = creatingAccount ? "Al een account? Inloggen" : "Nog geen account? Account maken";
+      loginPassword.autocomplete = creatingAccount ? "new-password" : "current-password";
+      loginStatus.textContent = "";
+    });
+
+    document.querySelector("#logout").addEventListener("click", async () => {
+      try {
+        if (!firebaseAuth) await initializeFirebase();
+        await firebaseAuthSdk.signOut(firebaseAuth);
+      } catch (error) {
+        loginStatus.textContent = `Uitloggen mislukt: ${error.message}`;
+      }
+    });
+
+    let score = 0;
+    let answered = false;
+    let questionNumber = 1;
+
+    function buildAdvancedQuestion(subject, level, difficulty, variant) {
+      const year = Number(level[0]);
+      const gradeIndex = (year - 1) * 2 + (level.endsWith("A") ? 1 : 0);
+
+      if (subject === "Wiskunde") {
+        const step = gradeIndex + variant;
+        if (difficulty === "Makkelijk") {
+          const first = 18 + step * 13;
+          const second = 7 + step * 4;
+          const answer = first + second;
+          const options = [answer, answer + 3, answer - 4];
+          options.push(options.shift());
+          return {
+            text: `Reken uit: ${first} + ${second} = ?`,
+            options,
+            answer: String(answer),
+            explanation: `${first} + ${second} = ${answer}.`
+          };
+        }
+        if (difficulty === "Gemiddeld") {
+          const first = year + variant + 6;
+          const second = year + variant + 4;
+          return {
+            type: "input",
+            text: `Reken uit: ${first} × ${second} = ?`,
+            answer: String(first * second),
+            explanation: `${first} × ${second} = ${first * second}.`
+          };
+        }
+        const price = (year * 20 + variant * 20 + 100);
+        const discount = 10 + ((gradeIndex + variant) % 5) * 5;
+        const result = price - (price * discount / 100);
+        return {
+          type: "input",
+          text: `Een jas kost €${price} en krijgt ${discount}% korting. Wat is de nieuwe prijs zonder €-teken?`,
+          answer: String(result),
+          explanation: `${discount}% van €${price} is €${price * discount / 100}; de nieuwe prijs is €${result}.`
+        };
+      }
+
+      const facts = advancedFacts[subject];
+      const fact = facts[(gradeIndex + variant) % facts.length];
+      if (difficulty === "Makkelijk") {
+        const options = [...fact.wrong, fact.answer];
+        const rotation = (gradeIndex + variant) % options.length;
+        for (let index = 0; index < rotation; index += 1) options.push(options.shift());
+        return { text: fact.text, options, answer: fact.answer, explanation: fact.explanation };
+      }
+      if (difficulty === "Gemiddeld") {
+        return {
+          type: "truefalse",
+          text: `${fact.statement} Juist of fout?`,
+          answer: "Juist",
+          explanation: fact.explanation
+        };
+      }
+      return {
+        type: "input",
+        text: fact.inputText,
+        answer: fact.answer,
+        explanation: fact.explanation
+      };
+    }
+
+    function renderQuestion() {
+      const subject = subjectSelect.value;
+      const level = levelSelect.value;
+      const difficulty = difficultySelect.value;
+      const questionIndex = Math.floor((questionNumber - 1) / 3) % 3;
+      const question = questions[subject]?.[level]
+        ? [
+            questions[subject][level][difficulty],
+            ...additionalQuestions[subject][level][difficulty]
+          ][questionIndex]
+        : buildAdvancedQuestion(subject, level, difficulty, questionIndex);
+
+      exerciseTag.textContent = `${subject} · ${level} · ${difficulty}`;
+      questionElement.textContent = question.text;
+      answersElement.replaceChildren();
+      feedbackElement.textContent = "";
+      feedbackElement.className = "feedback";
+      nextButton.disabled = true;
+      answered = false;
+
+      if (question.type === "input") {
+        questionLabel.textContent = "Typ je antwoord";
+        const row = document.createElement("div");
+        row.className = "input-row";
+        const input = document.createElement("input");
+        input.className = "answer-input";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", "Typ je antwoord");
+        input.placeholder = "Typ je antwoord...";
+        const checkButton = document.createElement("button");
+        checkButton.className = "primary-button";
+        checkButton.type = "button";
+        checkButton.textContent = "Nakijken";
+        const check = () => {
+          if (!input.value.trim()) {
+            feedbackElement.textContent = "Typ eerst je antwoord.";
+            return;
+          }
+          selectAnswer(checkButton, input.value, question);
+        };
+        checkButton.addEventListener("click", check);
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") check();
+        });
+        row.append(input, checkButton);
+        answersElement.append(row);
+      } else {
+        questionLabel.textContent = question.type === "truefalse" ? "Kies juist of fout" : "Kies het juiste antwoord";
+        const options = question.type === "truefalse" ? ["Juist", "Fout"] : question.options;
+        options.forEach((option) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer";
+          button.textContent = option;
+          button.addEventListener("click", () => selectAnswer(button, option, question));
+          answersElement.append(button);
+        });
+      }
+
+      progressLabel.textContent = `Oefening ${questionNumber}`;
+      const progressValue = ((questionNumber - 1) % 10) * (100 / 9);
+      progressBar.style.width = `${progressValue}%`;
+      progress.setAttribute("aria-valuenow", String(progressValue));
+    }
+
+    function selectAnswer(selectedButton, selectedOption, question) {
+      if (answered) return;
+      answered = true;
+      const normalize = (value) => String(value).trim().toLocaleLowerCase("nl").replace(/[.!?]+$/, "");
+      const isCorrect = normalize(selectedOption) === normalize(question.answer);
+
+      answersElement.querySelectorAll(".answer").forEach((button) => {
+        button.disabled = true;
+        if (normalize(button.textContent) === normalize(question.answer)) button.classList.add("correct");
+      });
+      answersElement.querySelectorAll("input, .primary-button").forEach((element) => {
+        element.disabled = true;
+      });
+
+      if (isCorrect) {
+        const input = answersElement.querySelector(".answer-input");
+        if (input) input.classList.add("correct");
+        score += 1;
+        scoreElement.textContent = String(score);
+        feedbackElement.textContent = `Goed gedaan! ${question.explanation}`;
+        feedbackElement.classList.add("good");
+      } else {
+        const input = answersElement.querySelector(".answer-input");
+        if (input) input.classList.add("incorrect");
+        else selectedButton.classList.add("incorrect");
+        feedbackElement.textContent = `Nog niet helemaal. ${question.explanation}`;
+        feedbackElement.classList.add("try-again");
+      }
+
+      nextButton.disabled = false;
+    }
+
+    [subjectSelect, levelSelect, difficultySelect].forEach((select) => {
+      select.addEventListener("change", () => {
+        questionNumber = 1;
+        renderQuestion();
+      });
+    });
+
+    nextButton.addEventListener("click", () => {
+      questionNumber += 1;
+      const difficulties = ["Makkelijk", "Gemiddeld", "Uitdagend"];
+      const currentIndex = difficulties.indexOf(difficultySelect.value);
+      difficultySelect.value = difficulties[(currentIndex + 1) % difficulties.length];
+      renderQuestion();
+    });
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      score = 0;
+      questionNumber = 1;
+      scoreElement.textContent = "0";
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
